@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --radius: 14px; --font-body: system-ui, sans-serif;
+  --c-bg: 250 250 249; --c-surface: 255 255 255; --c-text: 28 25 23; --c-muted: 120 113 108;
+  --c-border: 231 229 228; --c-primary: 28 25 23; --c-accent: 13 148 136;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --c-bg: 12 10 9; --c-surface: 23 20 18; --c-text: 250 250 249; --c-muted: 168 162 158;
+    --c-border: 41 37 36; --c-primary: 250 250 249; --c-accent: 45 212 191;
+  }
+}
+body { @apply bg-bg text-fg font-sans antialiased; font-family: var(--font-body); transition: background-color .2s, color .2s; }
+:focus-visible { outline: 2px solid rgb(var(--c-accent)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
