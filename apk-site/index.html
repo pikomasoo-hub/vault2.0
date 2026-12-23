@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YungAdz Vault - Android APK download</title>
+  <meta name="description" content="Download the YungAdz Vault Android app (APK). Encrypt and decrypt files on your phone." />
+  <style>
+    :root { color-scheme: light dark; --bg:#fafaf9; --card:#fff; --fg:#1c1917; --muted:#78716c; --line:#e7e5e4; --accent:#0d9488; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0c0a09; --card:#171412; --fg:#fafaf9; --muted:#a8a29e; --line:#292524; --accent:#2dd4bf; } }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--fg); line-height:1.6; }
+    main { max-width: 720px; margin: 0 auto; padding: 56px 20px; }
+    .eyebrow { color: var(--accent); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; }
+    h1 { font-size: clamp(32px, 6vw, 48px); letter-spacing: -.02em; margin: 10px 0 12px; line-height: 1.1; }
+    p { color: var(--muted); margin: 0 0 14px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-top: 28px; }
+    a.btn { display: inline-block; padding: 13px 22px; border-radius: 12px; background: var(--fg); color: var(--bg); text-decoration: none; font-weight: 600; margin-top: 8px; }
+    a.btn.secondary { background: transparent; color: var(--fg); border: 1px solid var(--line); margin-left: 8px; }
+    .muted { font-size: 13px; color: var(--muted); }
+    .status { font-size: 14px; margin-top: 10px; }
+    ul { color: var(--muted); padding-left: 20px; }
+    footer { margin-top: 40px; font-size: 13px; color: var(--muted); }
+    footer a { color: var(--fg); }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">YungAdz Vault</p>
+    <h1>YungAdz Vault for Android</h1>
+    <p>Encrypt, decrypt, store and share files from your phone. Encryption happens on your device.</p>
+
+    <div class="card">
+      <h2 id="release-title">Latest APK</h2>
+      <p id="release-status" class="status">Checking the latest build...</p>
+      <div id="actions" style="display:none">
+        <a id="download" class="btn" href="#" rel="noopener">Download APK</a>
+        <a class="btn secondary" href="https://yungadz-vault.vercel.app/download">Details</a>
+      </div>
+      <p class="muted" id="hint" style="display:none">No APK has been published yet. The app is built in the cloud by GitHub Actions. Check the build page below.</p>
+      <a class="btn secondary" style="margin-left:0;margin-top:12px" href="https://github.com/pikomasoo-hub/vault2.0/releases/tag/android-latest" rel="noopener">Open the release page</a>
+    </div>
+
+    <div class="card">
+      <h2>What you get</h2>
+      <ul>
+        <li>AES-256-GCM encryption in your browser WebView</li>
+        <li>Encrypted file library, folders and sharing</li>
+        <li>Notifications and support tickets</li>
+        <li>Always loads the newest web app version</li>
+      </ul>
+      <p class="muted">The APK is a debug-signed test build. Android may ask you to allow installs from this source. Only install files from our official release page.</p>
+    </div>
+
+    <footer>
+      <a href="https://yungadz-vault.vercel.app">Open YungAdz Vault on the web</a>
+    </footer>
+  </main>
+  <script>
+    // Only show the download button when a real APK asset exists in the GitHub release.
+    const REPO = "pikomasoo-hub/vault2.0";
+    const statusEl = document.getElementById("release-status");
+    const actionsEl = document.getElementById("actions");
+    const hintEl = document.getElementById("hint");
+    const dl = document.getElementById("download");
+    fetch("https://api.github.com/repos/" + REPO + "/releases/tags/android-latest", { headers: { Accept: "application/vnd.github+json" } })
+      .then(function (r) { if (!r.ok) throw new Error("no release"); return r.json(); })
+      .then(function (rel) {
+        var asset = (rel.assets || []).find(function (a) { return /\.apk$/i.test(a.name); });
+        if (!asset) throw new Error("no apk");
+        dl.href = asset.browser_download_url;
+        dl.setAttribute("download", asset.name);
+        document.getElementById("release-title").textContent = "Latest APK (" + (asset.size / 1048576).toFixed(1) + " MB)";
+        statusEl.textContent = "Published " + new Date(asset.updated_at).toLocaleDateString() + " from " + rel.target_commitish + ".";
+        actionsEl.style.display = "block";
+      })
+      .catch(function () {
+        statusEl.textContent = "No APK is available right now.";
+        hintEl.style.display = "block";
+      });
+  </script>
+</body>
+</html>

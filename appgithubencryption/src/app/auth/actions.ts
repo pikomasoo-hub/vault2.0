@@ -9,7 +9,7 @@ const email = z.string().trim().toLowerCase().email().max(254);
 const password = z.string().min(10, "Use at least 10 characters.").max(128);
 const safeNext = (n: unknown) => (typeof n === "string" && /^\/(?!\/)[\w\-/?=&.]*$/.test(n) ? n : "/dashboard");
 const ip = () => headers().get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? "";
+const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
 const back = (path: string, msg: string): never => redirect(`${path}?error=${encodeURIComponent(msg)}`);
 
 export async function signIn(fd: FormData) {
@@ -18,7 +18,7 @@ export async function signIn(fd: FormData) {
   const e = email.safeParse(fd.get("email"));
   if (!e.success) back("/login", "Enter a valid email.");
   const { error } = await supabaseServer().auth.signInWithPassword({ email: e.data!, password: String(fd.get("password") ?? "") });
-  if (error) back("/login", /confirm/i.test(error.message) ? "Please confirm your email first." : "Incorrect email or password.");
+  if (error) back("/login", /confirm/i.test(error.message) ? "Please confirm your email first. Check your inbox for the confirmation link." : "Incorrect email or password.");
   redirect(next);
 }
 
@@ -29,11 +29,22 @@ export async function signUp(fd: FormData) {
   if (!p.success) back("/register", p.error!.issues[0].message);
   if (fd.get("password") !== fd.get("confirm")) back("/register", "Passwords don't match.");
   const { data, error } = await supabaseServer().auth.signUp({
-    email: e.data!, password: p.data!, options: { emailRedirectTo: `${siteUrl()}/auth/callback?next=/dashboard` },
+    email: e.data!, password: p.data!,
+    // yv_app tells the database this is a Vault signup: it must confirm email before signing in.
+    options: { data: { yv_app: "vault" }, emailRedirectTo: `${siteUrl()}/auth/callback?next=/dashboard` },
   });
-  if (error) back("/register", error.message.includes("registered") ? "That email already has an account." : "Could not create the account. Try again.");
+  if (error) back("/register", /registered|exists/i.test(error.message) ? "That email already has an account." : "Could not create the account. Try again.");
   if (data.session) redirect("/dashboard");
-  redirect("/login?notice=" + encodeURIComponent("Account created. Check your email to confirm, then sign in."));
+  redirect("/login?notice=" + encodeURIComponent("Account created. We sent a confirmation link to your email. Open it, then sign in."));
+}
+
+export async function resendConfirmation(fd: FormData) {
+  if (rateLimited("resend:" + ip(), 3, 60_000)) back("/login", "Too many attempts. Wait a minute and try again.");
+  const e = email.safeParse(fd.get("email"));
+  if (!e.success) back("/login", "Enter a valid email.");
+  await supabaseServer().auth.resend({ type: "signup", email: e.data!, options: { emailRedirectTo: `${siteUrl()}/auth/callback?next=/dashboard` } });
+  // Same response whether or not the account exists.
+  redirect("/login?notice=" + encodeURIComponent("If that account needs confirmation, a new link is on its way. Check your inbox and spam folder."));
 }
 
 export async function requestReset(fd: FormData) {
