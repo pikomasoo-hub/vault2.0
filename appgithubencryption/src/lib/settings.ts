@@ -6,7 +6,7 @@ import { themeToCss } from "@/lib/theme";
 export type Settings = {
   company: { name: string; owner: string; email: string; phone: string; logo_url: string | null; favicon_url: string | null };
   hero: { headline: string; description: string; primary_cta: string; secondary_cta: string; layout?: "left" | "center" };
-  pricing: { symbol: string; lifetime_price: number; features: string[] };
+  pricing: { symbol: string; lifetime_price: number; features: string[]; business_price_label?: string; business_features?: string[]; business_cta_label?: string };
   limits: { free_per_day: number; reset_timezone: string; free_max_mb: number; premium_max_mb: number };
   navigation: { header: { label: string; href: string }[]; footer: { label: string; href: string }[]; footer_text: string };
   storage: { per_user_gb: number; default_retention_days: number; max_retention_days: number };

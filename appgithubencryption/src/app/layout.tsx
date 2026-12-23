@@ -7,7 +7,7 @@ import { Footer } from "@/components/Footer";
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
   return {
-    title: { default: `${s.company?.name ?? "Vault"} - Private file encryption`, template: `%s | ${s.company?.name ?? "Vault"}` },
+    title: { default: `${s.company?.name ?? "YungAdz Vault"} - Private file encryption`, template: `%s | ${s.company?.name ?? "YungAdz Vault"}` },
     description: s.hero?.description,
     icons: s.company?.favicon_url ? { icon: s.company.favicon_url } : undefined,
   };
@@ -26,10 +26,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {/* CSS is generated from a zod-validated whitelist (hex colors, ints, fixed font keys) */}
         <style dangerouslySetInnerHTML={{ __html: css }} />
       </head>
-      <body>
+      <body className="flex min-h-screen flex-col">
         {a?.enabled && a.text && <div role="status" className="bg-accent/15 px-4 py-2 text-center text-sm">{a.text}</div>}
         <Header />
-        <main className="mx-auto max-w-5xl px-4">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4">{children}</main>
         <Footer />
       </body>
     </html>
