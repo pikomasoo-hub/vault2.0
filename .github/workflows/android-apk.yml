@@ -32,7 +32,7 @@ jobs:
       - name: Install dependencies and Capacitor
         run: |
           npm ci --no-audit --no-fund
-          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/splash-screen@6 @capacitor/assets@3
 
       - name: Create Android project
         run: |
@@ -42,6 +42,16 @@ jobs:
           EOF
           npx cap add android
           npx cap sync android
+
+      - name: Add brand icon and splash screen
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 scripts/android-brand-assets.py
+          npx capacitor-assets generate --android --iconBackgroundColor '#0c0a09' --splashBackgroundColor '#0c0a09'
+          # Version 2.0.0 (build 2)
+          sed -i -E 's/versionName "[^"]*"/versionName "2.0.0"/' android/app/build.gradle
+          sed -i -E 's/versionCode [0-9]+/versionCode 2/' android/app/build.gradle
+          grep -n "versionName\|versionCode" android/app/build.gradle
 
       - name: Build debug APK
         working-directory: appgithubencryption/android
@@ -62,6 +72,7 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk ../yungadz-vault.apk
           cd ..
           gh release view android-latest >/dev/null 2>&1 || gh release create android-latest --title "YungAdz Vault Android (latest)" --notes "Latest Android APK build from GitHub Actions."
+          gh release edit android-latest --notes "YungAdz Vault for Android, version 2.0.0. Branded app icon and splash screen. Loads the live YungAdz Vault web app: encrypt, decrypt, file library, sharing, notifications and support tickets."
           gh release upload android-latest yungadz-vault.apk --clobber
           SIZE=$(stat -c%s yungadz-vault.apk)
           echo "APK ready: https://github.com/${{ github.repository }}/releases/download/android-latest/yungadz-vault.apk (${SIZE} bytes)"
